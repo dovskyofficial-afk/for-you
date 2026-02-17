@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Dla Ciebie ❤️</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+
+body{
+    width:100vw;
+    height:100vh;
+    overflow:hidden;
+    font-family:'Poppins',sans-serif;
+    background:radial-gradient(circle at top,#3a004d,#14001f,#000);
+    color:white;
+}
+
+/* TŁO SERDUSZKA */
+.heart{
+    position:fixed;
+    top:-20px;
+    color:#ff66b3;
+    pointer-events:none;
+    animation:fall linear forwards;
+    filter:drop-shadow(0 0 10px hotpink);
+}
+@keyframes fall{
+    to{ transform:translateY(110vh); opacity:0; }
+}
+
+/* EKRANY */
+.screen{
+    position:absolute;
+    width:100%;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    opacity:0;
+    transition:opacity 1.5s ease;
+    pointer-events:none;
+    padding:25px;
+}
+
+.screen.active{
+    opacity:1;
+    pointer-events:auto;
+}
+
+/* NAGŁÓWKI */
+.title{
+    font-size:clamp(30px,7vw,55px);
+    text-shadow:0 0 20px hotpink,0 0 40px #ff4da6;
+    margin-bottom:40px;
+    animation:softPulse 3s infinite;
+}
+
+@keyframes softPulse{
+    0%,100%{transform:scale(1);}
+    50%{transform:scale(1.05);}
+}
+
+/* PRZYCISKI */
+button{
+    padding:15px 35px;
+    font-size:clamp(18px,5vw,24px);
+    border:none;
+    border-radius:50px;
+    cursor:pointer;
+    margin:12px;
+    background:linear-gradient(45deg,#ff0066,#ff4da6);
+    color:white;
+    transition:0.3s;
+    min-width:150px;
+    box-shadow:0 0 20px rgba(255,0,102,0.6);
+}
+
+button:active{ transform:scale(0.9); }
+
+#no{
+    background:white;
+    color:#ff0066;
+    position:relative;
+}
+
+/* MINI GRA */
+.game-heart{
+    position:absolute;
+    font-size:55px;
+    cursor:pointer;
+    user-select:none;
+    transition:transform 0.2s;
+    filter:drop-shadow(0 0 15px hotpink);
+}
+
+.game-heart:active{
+    transform:scale(1.3);
+}
+
+.counter{
+    position:absolute;
+    top:18%;
+    font-size:22px;
+    color:#ff99cc;
+}
+
+/* KONFETTI */
+.confetti{
+    position:fixed;
+    width:10px;
+    height:10px;
+    top:-10px;
+    animation:confettiFall 4s linear forwards;
+}
+
+@keyframes confettiFall{
+    to{
+        transform:translateY(110vh) rotate(720deg);
+        opacity:0;
+    }
+}
+
+/* WOW EFEKT */
+.wow{
+    font-size:clamp(32px,8vw,65px);
+    text-shadow:0 0 25px gold,0 0 60px hotpink;
+    animation:wowAnim 2s ease forwards;
+}
+
+@keyframes wowAnim{
+    0%{opacity:0;transform:scale(0.5);}
+    60%{opacity:1;transform:scale(1.2);}
+    100%{transform:scale(1);}
+}
+</style>
+</head>
+<body>
+
+<audio id="music" src="night.mp3"></audio>
+
+<div class="screen active" id="start">
+    <h1 class="title">Czy jesteś gotowa? [KLIKNIJ] ❤️</h1>
+</div>
+
+<div class="screen" id="game"></div>
+
+<div class="screen" id="main">
+    <h1 class="title">Czy zostaniesz moją dziewczyną? ❤️</h1>
+    <button id="yes">TAK 💖</button>
+    <button id="no">NIE</button>
+</div>
+
+<script>
+
+/* MUZYKA */
+const music=document.getElementById("music");
+music.volume=0.2;
+
+/* TŁO SERDUSZKA */
+function createHeart(){
+    const h=document.createElement("div");
+    h.className="heart";
+    h.innerHTML="❤️";
+    h.style.left=Math.random()*100+"vw";
+    h.style.fontSize=(15+Math.random()*25)+"px";
+    h.style.animationDuration=(3+Math.random()*3)+"s";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),6000);
+}
+setInterval(createHeart,300);
+
+/* EKRANY */
+const start=document.getElementById("start");
+const game=document.getElementById("game");
+const main=document.getElementById("main");
+
+/* MINI GRA */
+let score=0;
+const targetScore=5;
+
+function startGame(){
+    game.innerHTML="";
+
+    const title=document.createElement("h1");
+    title.className="title";
+    title.innerText="Złap 5 serduszek 💖";
+    game.appendChild(title);
+
+    const counter=document.createElement("div");
+    counter.className="counter";
+    counter.innerText="Złapane: 0 / 5";
+    game.appendChild(counter);
+
+    spawnHeart(counter);
+}
+
+function spawnHeart(counter){
+    const heart=document.createElement("div");
+    heart.className="game-heart";
+    heart.innerHTML="💖";
+    heart.style.left=Math.random()*80+"%";
+    heart.style.top=(30+Math.random()*50)+"%";
+
+    heart.onclick=function(){
+        score++;
+        counter.innerText="Złapane: "+score+" / 5";
+        heart.remove();
+
+        if(score>=targetScore){
+            game.classList.remove("active");
+            setTimeout(()=>main.classList.add("active"),1500);
+        }else{
+            spawnHeart(counter);
+        }
+    };
+
+    game.appendChild(heart);
+}
+
+/* START */
+start.addEventListener("click",function(){
+    music.currentTime=30;
+    music.play().catch(()=>{});
+    start.classList.remove("active");
+    setTimeout(()=>{
+        game.classList.add("active");
+        startGame();
+    },1500);
+},{once:true});
+
+/* UCIEKAJĄCE NIE */
+const noBtn=document.getElementById("no");
+
+function moveNo(){
+    noBtn.style.position="absolute";
+    noBtn.style.left=Math.random()*70+"%";
+    noBtn.style.top=Math.random()*70+"%";
+}
+
+noBtn.addEventListener("mouseover",moveNo);
+noBtn.addEventListener("touchstart",function(e){
+    e.preventDefault();
+    moveNo();
+});
+
+/* KONFETTI */
+function launchConfetti(){
+    for(let i=0;i<120;i++){
+        const c=document.createElement("div");
+        c.className="confetti";
+        c.style.left=Math.random()*100+"vw";
+        c.style.background=`hsl(${Math.random()*360},100%,60%)`;
+        document.body.appendChild(c);
+        setTimeout(()=>c.remove(),4000);
+    }
+}
+
+/* TAK - WOW SCENA */
+document.getElementById("yes").onclick=function(){
+
+    launchConfetti();
+
+    main.innerHTML="<h1 class='wow'>Kocham cie ❤️</h1>";
+
+    for(let i=0;i<40;i++){
+        setTimeout(createHeart,i*100);
+    }
+};
+
+</script>
+</body>
+</html>
